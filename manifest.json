@@ -1,0 +1,10 @@
+{
+  "name": "The Commons - Community Resource Sharing",
+  "short_name": "The Commons",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#1d4ed8",
+  "description": "Community resources, local workers, lending, private chat, and delivery."
+}
+

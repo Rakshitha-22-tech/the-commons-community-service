@@ -1,0 +1,6 @@
+# The Commons - Vercel deployment
+node_modules/
+.env
+.env.*
+.vercel/
+*.log
