@@ -22,19 +22,65 @@
   window.liveLocations = {};
   window.phoneDirectory = {};
 
+  function browserSummary() {
+    try {
+      const ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+      let b = 'Browser';
+      if (ua.includes('Edg/')) b = 'Edge';
+      else if (ua.includes('Chrome/')) b = 'Chrome';
+      else if (ua.includes('Firefox/')) b = 'Firefox';
+      else if (ua.includes('Safari/')) b = 'Safari';
+      let os = '';
+      if (ua.includes('Windows')) os = 'Windows';
+      else if (ua.includes('Android')) os = 'Android';
+      else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
+      else if (ua.includes('Mac OS')) os = 'macOS';
+      else if (ua.includes('Linux')) os = 'Linux';
+      return os ? `${b} · ${os}` : b;
+    } catch (e) {
+      return 'Browser';
+    }
+  }
+
+  function recordLoginLog(data, entry) {
+    const logs = Array.isArray(data.loginLogs) ? data.loginLogs : [];
+    const row = {
+      id: 'log-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+      timestamp: new Date().toISOString(),
+      event: entry.event || 'SIGN_IN',
+      name: String(entry.name || 'Unknown'),
+      identifier: String(entry.identifier || ''),
+      role: String(entry.role || 'user'),
+      method: String(entry.method || 'email'),
+      status: entry.status || 'SUCCESS',
+      reason: String(entry.reason || ''),
+      tabId: TAB_ID,
+      browser: browserSummary()
+    };
+    data.loginLogs = [row, ...logs].slice(0, 300);
+    return row;
+  }
+
   function readDB() {
     try {
       const raw = localStorage.getItem(DB_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        let dirty = false;
         if (!parsed.adminQueries) {
           parsed.adminQueries = buildInitialSeed().adminQueries;
-          writeDB(parsed, false);
+          dirty = true;
         }
+        if (!Array.isArray(parsed.loginLogs)) {
+          parsed.loginLogs = [];
+          dirty = true;
+        }
+        if (dirty) writeDB(parsed, false);
         return parsed;
       }
     } catch (e) { }
     const seed = buildInitialSeed();
+    if (!Array.isArray(seed.loginLogs)) seed.loginLogs = [];
     writeDB(seed, false);
     return seed;
   }
@@ -186,8 +232,57 @@
       phone: u.phone || '',
       role: u.role === 'member' || u.role === 'customer' ? 'user' : (u.role || 'user'),
       area: u.area || '',
-      skill: u.skill || ''
+      skill: u.skill || '',
+      createdAt: u.createdAt || '',
+      lastLoginAt: u.lastLoginAt || '',
+      loginCount: Number(u.loginCount || 0)
     }));
+  };
+  window.getLoginLogs = () => {
+    const data = readDB();
+    return Array.isArray(data.loginLogs) ? data.loginLogs : [];
+  };
+  window.clearLoginLogs = () => {
+    if (!window.isAdmin()) return false;
+    const data = readDB();
+    data.loginLogs = [];
+    writeDB(data, true);
+    if (typeof state !== 'undefined') state.loginLogs = [];
+    return true;
+  };
+  window.getActiveSessionInfo = () => {
+    const s = getSession();
+    return s ? { ...s, tabId: TAB_ID, storageKey: SESSION_KEY, dbKey: DB_KEY } : null;
+  };
+  window.getDatabaseSnapshot = () => {
+    const data = readDB();
+    // Always redact passwords when rendering or exporting database views
+    const safeUsers = (data.users || []).map(({ password, ...rest }) => ({
+      ...rest,
+      passwordStatus: password ? 'PROTECTED (masked)' : 'NOT SET'
+    }));
+    return {
+      meta: {
+        engine: 'Browser localStorage (Offline Showcase DB)',
+        dbKey: DB_KEY,
+        sessionKey: SESSION_KEY,
+        firebaseProjectId: window.COMMONS_CONFIG?.FIREBASE?.projectId || '',
+        useFirebase: !!window.COMMONS_CONFIG?.USE_FIREBASE,
+        exportedAt: new Date().toISOString()
+      },
+      collections: {
+        loginLogs: data.loginLogs || [],
+        users: safeUsers,
+        resources: data.resources || [],
+        serviceWorkers: data.serviceWorkers || [],
+        requests: data.requests || [],
+        messages: data.messages || [],
+        adminQueries: data.adminQueries || [],
+        logistics: data.logistics || [],
+        reviews: data.reviews || [],
+        verified: data.verified || []
+      }
+    };
   };
   window.toggleWorkerAvailability = (name, nextAvail) => {
     const data = readDB();
@@ -292,6 +387,7 @@
     state.verified = latest.verified || [];
     state.messages = latest.messages || [];
     state.adminQueries = latest.adminQueries || [];
+    state.loginLogs = latest.loginLogs || [];
 
     const a = document.activeElement;
     const isTypingInInput = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
@@ -578,10 +674,22 @@
         organization: String(p.organization || '').trim(),
         designation: String(p.designation || '').trim(),
         skill: String(p.skill || '').trim(),
-        createdAt: new Date().toISOString()
+        about: String(p.about || '').trim(),
+        createdAt: new Date().toISOString(),
+        lastLoginAt: new Date().toISOString(),
+        loginCount: 1
       };
 
       data.users = [...(data.users || []), user];
+      recordLoginLog(data, {
+        event: 'SIGN_UP',
+        name: user.name,
+        identifier: user.email,
+        role: user.role,
+        method: 'registration-form',
+        status: 'SUCCESS',
+        reason: role === 'worker' ? 'New worker registered' : 'New account created'
+      });
 
       // Auto-register WORKER in the live serviceWorkers directory!
       let createdWorker = null;
@@ -642,7 +750,19 @@
         const matchId = u.email.toLowerCase() === identLower || (identDigits.length >= 10 && uDigits.endsWith(identDigits.slice(-10)));
         return matchId && u.password === pw;
       });
-      if (!user) throw Object.assign(new Error('invalid-credential'), { code: 'auth/invalid-credential' });
+      if (!user) {
+        recordLoginLog(data, {
+          event: 'LOGIN_FAILED',
+          name: options.displayName || 'Unregistered / Wrong Pwd',
+          identifier: identRaw,
+          role: options.asRole || 'user',
+          method: identDigits.length >= 10 && !identRaw.includes('@') ? 'phone' : 'email',
+          status: 'FAILED',
+          reason: 'Invalid email/phone or password'
+        });
+        writeDB(data, true);
+        throw Object.assign(new Error('invalid-credential'), { code: 'auth/invalid-credential' });
+      }
 
       const storedRole = (user.role === 'member' || user.role === 'customer' || !user.role) ? 'user' : user.role;
       let chosenRole = String(options.asRole || storedRole).toLowerCase();
@@ -651,11 +771,35 @@
       if (chosenRole === 'admin' && storedRole !== 'admin') {
         const admins = (window.COMMONS_CONFIG && window.COMMONS_CONFIG.ADMIN_EMAILS) || [];
         if (!admins.includes(user.email.toLowerCase())) {
+          recordLoginLog(data, {
+            event: 'LOGIN_FAILED',
+            name: user.name,
+            identifier: user.email,
+            role: 'admin',
+            method: identDigits.length >= 10 && !identRaw.includes('@') ? 'phone' : 'email',
+            status: 'FAILED',
+            reason: 'Unauthorized Admin portal attempt'
+          });
+          writeDB(data, true);
           throw Object.assign(new Error('not-admin'), { code: 'not-admin' });
         }
       }
 
       const finalRole = ['user', 'worker', 'admin', 'volunteer'].includes(chosenRole) ? chosenRole : storedRole;
+      const loginAt = new Date().toISOString();
+      data.users = (data.users || []).map((u) =>
+        u.uid === user.uid ? { ...u, lastLoginAt: loginAt, loginCount: Number(u.loginCount || 0) + 1 } : u
+      );
+      recordLoginLog(data, {
+        event: 'SIGN_IN',
+        name: options.displayName && String(options.displayName).trim() ? String(options.displayName).trim() : user.name,
+        identifier: user.email,
+        role: finalRole,
+        method: identDigits.length >= 10 && !identRaw.includes('@') ? 'phone' : 'email',
+        status: 'SUCCESS',
+        reason: `Entered ${finalRole} portal`
+      });
+      writeDB(data, true);
       const sessionUser = {
         uid: user.uid,
         name: options.displayName && String(options.displayName).trim() ? String(options.displayName).trim() : user.name,
@@ -712,6 +856,20 @@
         if (user) user = { ...user, role: 'user' };
       }
       if (!user) return;
+      const loginAt = new Date().toISOString();
+      data.users = (data.users || []).map((u) =>
+        u.uid === user.uid ? { ...u, lastLoginAt: loginAt, loginCount: Number(u.loginCount || 0) + 1 } : u
+      );
+      recordLoginLog(data, {
+        event: 'DEMO_LOGIN',
+        name: user.name,
+        identifier: user.email,
+        role: user.role,
+        method: 'one-click-demo',
+        status: 'SUCCESS',
+        reason: `Showcase login as ${user.role}`
+      });
+      writeDB(data, true);
       setSession({
         uid: user.uid,
         name: user.name,
@@ -737,6 +895,20 @@
     },
 
     async signOut() {
+      const prev = getSession();
+      if (prev) {
+        const data = readDB();
+        recordLoginLog(data, {
+          event: 'SIGN_OUT',
+          name: prev.name,
+          identifier: prev.email || prev.phone || '',
+          role: prev.role || 'user',
+          method: 'session',
+          status: 'SUCCESS',
+          reason: 'Signed out cleanly'
+        });
+        writeDB(data, true);
+      }
       setSession(null);
       if (typeof state !== 'undefined') {
         state.profileName = null;

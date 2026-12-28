@@ -1,46 +1,46 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="The Commons â€” Community resource sharing, local service workers, lending, private chat, and safe courier delivery.">
+  <meta name="description" content="The Commons — Community resource sharing, local service workers, lending, private chat, and safe courier delivery.">
   <meta name="theme-color" content="#1d4ed8">
-  <title>The Commons â€” Official Community Sharing</title>
+  <title>The Commons — Official Community Sharing</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div id="lang-pill" class="notranslate" translate="no">
-    <span>ðŸŒ</span>
+    <span>🌐</span>
     <select id="langSel" aria-label="Language" onchange="setLang(this.value)">
       <option value="">English</option>
-      <option value="hi">à¤¹à¤¿à¤¨à¥à¤¦à¥€ Hindi</option>
-      <option value="ta">à®¤à®®à®¿à®´à¯ Tamil</option>
-      <option value="te">à°¤à±†à°²à±à°—à± Telugu</option>
-      <option value="kn">à²•à²¨à³à²¨à²¡ Kannada</option>
-      <option value="ml">à´®à´²à´¯à´¾à´³à´‚ Malayalam</option>
-      <option value="mr">à¤®à¤°à¤¾à¤ à¥€ Marathi</option>
-      <option value="gu">àª—à«àªœàª°àª¾àª¤à«€ Gujarati</option>
-      <option value="bn">à¦¬à¦¾à¦‚à¦²à¦¾ Bengali</option>
-      <option value="pa">à¨ªà©°à¨œà¨¾à¨¬à©€ Punjabi</option>
-      <option value="or">à¬“à¬¡à¬¼à¬¿à¬† Odia</option>
-      <option value="as">à¦…à¦¸à¦®à§€à¦¯à¦¼à¦¾ Assamese</option>
-      <option value="ur">Ø§Ø±Ø¯Ùˆ Urdu</option>
-      <option value="ne">à¤¨à¥‡à¤ªà¤¾à¤²à¥€ Nepali</option>
-      <option value="sa">à¤¸à¤‚à¤¸à¥à¤•à¥ƒà¤¤ Sanskrit</option>
-      <option value="sd">Ø³Ù†ÚŒÙŠ Sindhi</option>
-      <option value="kok">à¤•à¥‹à¤‚à¤•à¤£à¥€ Konkani</option>
-      <option value="mai">à¤®à¥ˆà¤¥à¤¿à¤²à¥€ Maithili</option>
-      <option value="doi">à¤¡à¥‹à¤—à¤°à¥€ Dogri</option>
-      <option value="mni-Mtei">ê¯ƒê¯©ê¯‡ê¯©ê¯‚ê¯£ê¯Ÿ Manipuri</option>
-      <option value="bho">à¤­à¥‹à¤œà¤ªà¥à¤°à¥€ Bhojpuri</option>
+      <option value="hi">हिन्दी Hindi</option>
+      <option value="ta">தமிழ் Tamil</option>
+      <option value="te">తెలుగు Telugu</option>
+      <option value="kn">ಕನ್ನಡ Kannada</option>
+      <option value="ml">മലയാളം Malayalam</option>
+      <option value="mr">मराठी Marathi</option>
+      <option value="gu">ગુજરાતી Gujarati</option>
+      <option value="bn">বাংলা Bengali</option>
+      <option value="pa">ਪੰਜਾਬੀ Punjabi</option>
+      <option value="or">ଓଡ଼ିଆ Odia</option>
+      <option value="as">অসমীয়া Assamese</option>
+      <option value="ur">اردو Urdu</option>
+      <option value="ne">नेपाली Nepali</option>
+      <option value="sa">संस्कृत Sanskrit</option>
+      <option value="sd">سنڌي Sindhi</option>
+      <option value="kok">कोंकणी Konkani</option>
+      <option value="mai">मैथिली Maithili</option>
+      <option value="doi">डोगरी Dogri</option>
+      <option value="mni-Mtei">ꯃꯩꯇꯩꯂꯣꯟ Manipuri</option>
+      <option value="bho">भोजपुरी Bhojpuri</option>
     </select>
   </div>
   <div id="google_translate_element" class="notranslate"></div>
 
   <div id="root">
-    <div class="loading-screen">Opening the ledgerâ€¦</div>
+    <div class="loading-screen">Opening the ledger…</div>
   </div>
 
   <script>

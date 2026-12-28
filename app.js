@@ -55,7 +55,12 @@ let state = {
   authRole: 'user', // 'user' | 'worker' | 'admin' | 'volunteer'
   authShowPw: false,
   authInterests: [],
-  authDraft: {}
+  authDraft: {},
+  loginLogs: [],
+  dbTab: 'logs', // 'logs' | 'accounts' | 'collections' | 'credentials'
+  dbCollection: 'loginLogs',
+  dbSearch: '',
+  dbEventFilter: 'ALL'
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -471,6 +476,60 @@ window.actions = {
       toast(`Signed in: ${label}`);
       render();
     }
+  },
+  setDbTab(t) { state.dbTab = t; render(); },
+  setDbCollection(c) { state.dbCollection = c; render(); },
+  setDbSearch(v) { state.dbSearch = v; render(); },
+  setDbEventFilter(v) { state.dbEventFilter = v; render(); },
+  refreshDatabase() {
+    if (window.getLoginLogs) state.loginLogs = window.getLoginLogs();
+    toast('Database refreshed live');
+    render();
+  },
+  copyDbKey(key) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(key).then(() => toast('Copied: ' + key)).catch(() => toast(key));
+    } else {
+      toast(key);
+    }
+  },
+  exportLoginLogsCSV() {
+    const logs = window.getLoginLogs ? window.getLoginLogs() : (state.loginLogs || []);
+    const rows = [['Timestamp', 'Event', 'Name', 'Identifier (Email/Phone)', 'Role', 'Method', 'Status', 'Reason', 'Tab ID', 'Browser']];
+    logs.forEach((l) =>
+      rows.push([l.timestamp, l.event, l.name, l.identifier, l.role, l.method, l.status, l.reason, l.tabId, l.browser])
+    );
+    const csv = rows.map((r) => r.map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'the-commons-login-logs.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('Exported Login Logs CSV');
+  },
+  exportFullDBJson() {
+    const snap = window.getDatabaseSnapshot ? window.getDatabaseSnapshot() : { resources: state.resources, requests: state.requests };
+    const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'the-commons-database-snapshot.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('Exported Database JSON (passwords redacted)');
+  },
+  clearLoginLogs() {
+    if (!window.isAdmin()) return;
+    if (!confirm('Clear login audit log entries from the local database?')) return;
+    if (window.clearLoginLogs) window.clearLoginLogs();
+    toast('Login logs cleared');
+    render();
   },
   async forgot() {
     const m = $('#authMsg');
@@ -1430,6 +1489,7 @@ function header() {
   if (role === 'admin') {
     tabsHtml = `
       ${tabBtn('dashboard', 'Overview')}
+      ${tabBtn('database', '🗄️ Database & Logs')}
       ${tabBtn('askAdmin', '🛡️ Ask Admin', openTickets)}
       ${tabBtn('requests', 'Requests')}
       ${tabBtn('browse', 'Resources')}
@@ -2844,7 +2904,8 @@ function dashboardView() {
         <p>Monitor community resources, resolve Ask Admin tickets, verify trusted members &amp; workers, and export ledger reports.</p>
       </div>
       <div class="portal-banner-actions">
-        <button class="pb-btn solid" onclick="actions.setView('askAdmin')">🛡️ Helpdesk (${openTickets} open)</button>
+        <button class="pb-btn solid" onclick="actions.setView('database')">🗄️ Live Login DB (${(window.getLoginLogs ? window.getLoginLogs() : state.loginLogs || []).length})</button>
+        <button class="pb-btn" onclick="actions.setView('askAdmin')">🛡️ Helpdesk (${openTickets} open)</button>
         <button class="pb-btn" onclick="actions.setView('requests')">Approvals</button>
         <button class="pb-btn" onclick="actions.exportCSV()">⬇ Export CSV</button>
       </div>
@@ -3440,6 +3501,240 @@ function render() {
   }
 }
 
+function databaseView() {
+  if (!window.isAdmin()) {
+    return `
+      <div class="panel" style="max-width:560px;margin:24px auto;text-align:center">
+        <div style="font-size:38px;margin-bottom:8px">🔒</div>
+        <h2>Admin Access Required</h2>
+        <p class="muted">Live login logs and database records are restricted to verified Administrators.</p>
+        <button class="btn-primary" style="margin-top:12px" onclick="actions.setView('browse')">Return to Home</button>
+      </div>`;
+  }
+
+  const useFb = !!(window.COMMONS_CONFIG && window.COMMONS_CONFIG.USE_FIREBASE);
+  const fbProject = window.COMMONS_CONFIG?.FIREBASE?.projectId || 'the-commons-community-service';
+  const snap = window.getDatabaseSnapshot ? window.getDatabaseSnapshot() : { meta: {}, collections: {} };
+  const cols = snap.collections || {};
+  const logs = window.getLoginLogs ? window.getLoginLogs() : (state.loginLogs || []);
+  const users = window.getAllUsers ? window.getAllUsers() : [];
+  const activeSession = window.getActiveSessionInfo ? window.getActiveSessionInfo() : null;
+  const tab = state.dbTab || 'logs';
+  const q = (state.dbSearch || '').toLowerCase().trim();
+  const evFilter = state.dbEventFilter || 'ALL';
+
+  const successCnt = logs.filter((l) => l.status === 'SUCCESS' && ['SIGN_IN', 'SIGN_UP', 'DEMO_LOGIN'].includes(l.event)).length;
+  const failedCnt = logs.filter((l) => l.status === 'FAILED').length;
+  const signupCnt = logs.filter((l) => l.event === 'SIGN_UP').length;
+
+  const filteredLogs = logs.filter((l) => {
+    if (evFilter !== 'ALL' && l.event !== evFilter) return false;
+    if (!q) return true;
+    return [l.name, l.identifier, l.role, l.event, l.reason, l.browser, l.tabId].some((v) =>
+      String(v || '').toLowerCase().includes(q)
+    );
+  });
+
+  const filteredUsers = users.filter((u) => {
+    if (!q) return true;
+    return [u.uid, u.name, u.email, u.phone, u.role, u.area, u.skill].some((v) =>
+      String(v || '').toLowerCase().includes(q)
+    );
+  });
+
+  const colNames = Object.keys(cols);
+  const selCol = cols[state.dbCollection] !== undefined ? state.dbCollection : (colNames[0] || 'loginLogs');
+  const selData = cols[selCol] || [];
+
+  let tabBody = '';
+  if (tab === 'logs') {
+    tabBody = `
+      <div class="db-toolbar">
+        <input id="dbSearchInput" placeholder="Search logs by name, email, role, status, browser…" value="${esc(state.dbSearch)}" oninput="actions.setDbSearch(this.value)">
+        <select onchange="actions.setDbEventFilter(this.value)" style="padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.5px">
+          ${['ALL', 'SIGN_IN', 'SIGN_UP', 'DEMO_LOGIN', 'SIGN_OUT', 'LOGIN_FAILED'].map((ev) => `<option value="${ev}" ${evFilter === ev ? 'selected' : ''}>${ev === 'ALL' ? 'All Events' : ev}</option>`).join('')}
+        </select>
+        <button class="btn-outline" onclick="actions.exportLoginLogsCSV()">⬇ Export Logs CSV</button>
+        <button class="btn-danger" onclick="actions.clearLoginLogs()">Clear Logs</button>
+      </div>
+      <div class="db-table-wrap">
+        <table class="db-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Event</th>
+              <th>User</th>
+              <th>Email / Phone</th>
+              <th>Role</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Notes / Device</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredLogs.length ? filteredLogs.map((l) => `
+              <tr>
+                <td class="db-mono">${esc(new Date(l.timestamp).toLocaleString())}</td>
+                <td><span class="event-pill ${esc(l.event)}">${esc(l.event)}</span></td>
+                <td><b>${esc(l.name)}</b></td>
+                <td class="db-mono">${esc(l.identifier || '—')}</td>
+                <td><span class="role-badge ${esc(l.role)}">${esc(roleDisplayName(l.role))}</span></td>
+                <td class="db-mono">${esc(l.method || '—')}</td>
+                <td><span class="${l.status === 'SUCCESS' ? 'status-dot-ok' : 'status-dot-fail'}">${l.status === 'SUCCESS' ? '● SUCCESS' : '● FAILED'}</span></td>
+                <td style="font-size:11.5px;color:var(--muted)">${esc(l.reason || '')}<div class="db-mono">${esc(l.browser || '')} · ${esc(l.tabId || '')}</div></td>
+              </tr>`).join('') : `
+              <tr><td colspan="8" style="text-align:center;padding:34px;color:var(--muted)">No login events recorded yet. Sign out and sign in (or open a 2nd tab) to watch live logs appear in real time!</td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+  } else if (tab === 'accounts') {
+    tabBody = `
+      <div class="db-toolbar">
+        <input id="dbSearchInput" placeholder="Search registered accounts by name, email, phone, role, area…" value="${esc(state.dbSearch)}" oninput="actions.setDbSearch(this.value)">
+        <button class="btn-outline" onclick="actions.exportFullDBJson()">⬇ Export DB JSON</button>
+      </div>
+      <div class="db-table-wrap">
+        <table class="db-table">
+          <thead>
+            <tr>
+              <th>UID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Area / Skill</th>
+              <th>Password</th>
+              <th>Logins</th>
+              <th>Last Login</th>
+              <th>Verified</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredUsers.map((u) => {
+              const isVer = state.verified.includes(u.name);
+              return `
+                <tr>
+                  <td class="db-mono">${esc(u.uid)}</td>
+                  <td><b>${esc(u.name)}</b></td>
+                  <td class="db-mono">${esc(u.email)}</td>
+                  <td class="db-mono">${esc(u.phone || '—')}</td>
+                  <td><span class="role-badge ${esc(u.role)}">${esc(roleDisplayName(u.role))}</span></td>
+                  <td style="font-size:12px">${esc(u.area || '—')}${u.skill ? `<div class="muted">${esc(u.skill)}</div>` : ''}</td>
+                  <td><span class="status-pill returned" style="font-size:9.5px">🔒 Masked</span></td>
+                  <td><b>${Number(u.loginCount || 0)}</b></td>
+                  <td class="db-mono">${u.lastLoginAt ? esc(new Date(u.lastLoginAt).toLocaleString()) : '—'}</td>
+                  <td><button class="btn-outline" style="font-size:11px;padding:4px 9px" onclick="actions.toggleVerify(${jsArg(u.name)})">${isVer ? '✓ Verified' : 'Verify'}</button></td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="nav-hint">Security note: Passwords are masked inside the Admin Database Viewer so real credentials are never exposed on screen during presentations.</div>`;
+  } else if (tab === 'collections') {
+    tabBody = `
+      <div class="db-toolbar" style="justify-content:space-between">
+        <span class="muted">Click any collection below to inspect its live JSON documents stored in <code>commons:localdb:v2</code>.</span>
+        <button class="btn-primary" onclick="actions.exportFullDBJson()">⬇ Export Full Database (JSON)</button>
+      </div>
+      <div class="db-col-grid">
+        ${colNames.map((c) => `
+          <button type="button" class="db-col-card ${selCol === c ? 'active' : ''}" onclick="actions.setDbCollection(${jsArg(c)})">
+            <div class="dc-cnt">${Array.isArray(cols[c]) ? cols[c].length : 0}</div>
+            <div class="dc-name">${esc(c)}</div>
+          </button>`).join('')}
+      </div>
+      <div class="panel" style="padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+          <strong>Collection: <code>${esc(selCol)}</code> (${Array.isArray(selData) ? selData.length : 0} records)</strong>
+          <button class="btn-outline" style="font-size:11.5px;padding:6px 10px" onclick="actions.refreshDatabase()">↻ Refresh Live</button>
+        </div>
+        <pre class="json-viewer">${esc(JSON.stringify(selData, null, 2))}</pre>
+      </div>`;
+  } else {
+    tabBody = `
+      <div class="db-source-grid">
+        <div class="cred-card">
+          <h3>Active Runtime Database</h3>
+          <div class="cred-kv"><span>Mode</span><code>${useFb ? 'Firebase Cloud' : 'Local Offline Showcase DB'}</code></div>
+          <div class="cred-kv"><span>Browser Storage Key</span><code>${esc(snap.meta?.dbKey || 'commons:localdb:v2')}</code></div>
+          <div class="cred-kv"><span>Active Session Key</span><code>${esc(snap.meta?.sessionKey || 'commons:session:v1')}</code></div>
+          <div class="cred-kv"><span>Live Sync Engine</span><code>BroadcastChannel + localStorage</code></div>
+          <div class="cred-kv"><span>Current Tab ID</span><code>${esc(activeSession?.tabId || '—')}</code></div>
+          <div class="cred-kv"><span>Total Records</span><code>${Object.values(cols).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0)}</code></div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-outline" style="font-size:12px" onclick="actions.copyDbKey('commons:localdb:v2')">Copy DB Key</button>
+            <button class="btn-outline" style="font-size:12px" onclick="actions.exportFullDBJson()">⬇ Download JSON</button>
+          </div>
+        </div>
+
+        <div class="cred-card">
+          <h3>Firebase Cloud Configuration</h3>
+          <div class="cred-kv"><span>Project ID</span><code>${esc(fbProject)}</code></div>
+          <div class="cred-kv"><span>Auth Domain</span><code>${esc(window.COMMONS_CONFIG?.FIREBASE?.authDomain || '')}</code></div>
+          <div class="cred-kv"><span>USE_FIREBASE flag</span><code>${String(useFb)}</code></div>
+          <div class="cred-kv"><span>Firestore Rules</span><code>firestore.rules (locked by default)</code></div>
+          <div class="cred-kv"><span>Cloud Functions</span><code>functions/index.js (asia-south1)</code></div>
+          <div class="muted" style="margin-top:10px;line-height:1.5">
+            In production cloud mode, login users &amp; timestamps live in <b>Firebase Console → Authentication → Users</b> and collections live in <b>Firestore Database</b> under project <code>${esc(fbProject)}</code>.
+          </div>
+        </div>
+
+        <div class="cred-card">
+          <h3>Showcase Demo Credentials</h3>
+          <p class="muted" style="margin-top:0">Use these accounts to demonstrate role-based logins live in front of faculty:</p>
+          <div class="cred-kv"><span>Admin Email</span><code>admin@thecommons.demo</code></div>
+          <div class="cred-kv"><span>Admin Password</span><code>password123</code></div>
+          <div class="cred-kv"><span>User Email</span><code>rajan.k@example.com</code></div>
+          <div class="cred-kv"><span>User Phone</span><code>9876543211</code></div>
+          <div class="cred-kv"><span>User Password</span><code>password123</code></div>
+          <div class="muted" style="margin-top:10px">Tip: New accounts created via <b>Create Account / Sign Up</b> appear immediately under <b>Registered Accounts</b> &amp; <b>Live Login Logs</b>.</div>
+        </div>
+
+        <div class="cred-card">
+          <h3>How to Show Faculty in Chrome DevTools</h3>
+          <ol style="margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink-soft);line-height:1.7">
+            <li>Press <b><code>F12</code></b> (or Right-click → Inspect) in your browser.</li>
+            <li>Open the <b>Application</b> tab → <b>Local Storage</b> → <code>http://localhost:3000</code>.</li>
+            <li>Click key <b><code>commons:localdb:v2</code></b> to view the raw database JSON (including <code>users</code> and <code>loginLogs</code>).</li>
+            <li>Click key <b><code>commons:session:v1</code></b> to verify who is currently signed in.</li>
+            <li>Open a <b>second browser tab</b>, sign in as a different user, and watch the log appear live here!</li>
+          </ol>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="portal-banner admin">
+      <div>
+        <div class="pb-eyebrow">Admin Audit &amp; Storage Inspector</div>
+        <h2>🗄️ Database &amp; Live Login Logs</h2>
+        <p>Live record of every Sign In, Sign Up, Sign Out, and failed attempt — plus registered accounts, database collections, and storage details for faculty review.</p>
+      </div>
+      <div class="portal-banner-actions">
+        <button class="pb-btn solid" onclick="actions.refreshDatabase()">↻ Refresh Live</button>
+        <button class="pb-btn" onclick="actions.exportLoginLogsCSV()">⬇ Logs CSV</button>
+        <button class="pb-btn" onclick="actions.exportFullDBJson()">⬇ Full DB JSON</button>
+      </div>
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:16px">
+      <div class="stat-card"><div class="num">${users.length}</div><div class="lbl">Registered Accounts</div></div>
+      <div class="stat-card"><div class="num" style="color:#15803d">${successCnt}</div><div class="lbl">Successful Logins</div></div>
+      <div class="stat-card"><div class="num" style="color:#1d4ed8">${signupCnt}</div><div class="lbl">New Sign Ups</div></div>
+      <div class="stat-card"><div class="num" style="color:#b91c1c">${failedCnt}</div><div class="lbl">Failed Attempts</div></div>
+      <div class="stat-card"><div class="num">${colNames.length}</div><div class="lbl">DB Collections</div></div>
+    </div>
+
+    <div class="db-subtabs">
+      <button type="button" class="${tab === 'logs' ? 'active' : ''}" onclick="actions.setDbTab('logs')">📡 Live Login Logs (${logs.length})</button>
+      <button type="button" class="${tab === 'accounts' ? 'active' : ''}" onclick="actions.setDbTab('accounts')">👥 Registered Accounts (${users.length})</button>
+      <button type="button" class="${tab === 'collections' ? 'active' : ''}" onclick="actions.setDbTab('collections')">🗂️ Collections &amp; JSON</button>
+      <button type="button" class="${tab === 'credentials' ? 'active' : ''}" onclick="actions.setDbTab('credentials')">🔑 DB Location &amp; Credentials</button>
+    </div>
+
+    ${tabBody}`;
+}
+
 function renderInner() {
   if (!state.profileName) {
     if (document.body) document.body.className = 'auth-page';
@@ -3461,6 +3756,7 @@ function renderInner() {
   else if (state.view === 'registerWorker') body = registerWorkerView();
   else if (state.view === 'activity') body = activityView();
   else if (state.view === 'dashboard') body = dashboardView();
+  else if (state.view === 'database') body = databaseView();
 
   root().innerHTML = `
     ${header()}
@@ -3501,6 +3797,9 @@ function renderInner() {
     const aq = await window.storage.get('adminQueries', true);
     state.adminQueries = aq ? JSON.parse(aq.value) : [];
   } catch (e) { state.adminQueries = []; }
+  if (window.getLoginLogs) {
+    state.loginLogs = window.getLoginLogs();
+  }
   try {
     const fx = await window.storage.get('commons:features', true);
     if (fx) {

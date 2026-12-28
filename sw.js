@@ -1,4 +1,4 @@
-const CACHE = 'commons-showcase-v4';
+const CACHE = 'commons-showcase-v5';
 const ASSETS = [
   './',
   './index.html',

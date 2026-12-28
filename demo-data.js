@@ -1,4 +1,4 @@
-﻿function buildInitialSeed() {
+function buildInitialSeed() {
   const now = Date.now();
   const day = 86400000;
   const iso = (daysAgo) => new Date(now - daysAgo * day).toISOString();
@@ -7,7 +7,7 @@
     { id: 'res-01', name: 'Aluminium Step Ladder (8ft)', category: 'Ladder', description: 'Sturdy 8-foot ladder, great for roof and painting work.', condition: 'Good', ownerName: 'Rajan K.', ownerUid: 'uid-rajan', contact: '9876543211', location: '9.9252, 78.1198', status: 'available', borrowedBy: null, dateAdded: iso(9) },
     { id: 'res-02', name: 'Manual Wheelchair', category: 'Wheelchair', description: 'Foldable wheelchair, lightly used, easy to fold into a car boot.', condition: 'Good', ownerName: 'Meena S.', ownerUid: 'uid-meena', contact: '9876543210', location: '9.9312, 78.1260', status: 'available', borrowedBy: null, dateAdded: iso(7) },
     { id: 'res-03', name: 'Diesel Water Pump', category: 'Water Pump', description: '2HP pump, useful for irrigation during dry spells.', condition: 'Fair', ownerName: 'Suresh P.', ownerUid: 'uid-suresh', contact: '9876543212', location: '9.9145, 78.1050', status: 'borrowed', borrowedBy: 'Anita R.', dateAdded: iso(14) },
-    { id: 'res-04', name: "Children's Story Book Set (20 books)", category: 'Books', description: 'Illustrated story books for ages 5â€“10, great for the school holidays.', condition: 'Good', ownerName: 'Latha V.', ownerUid: 'uid-latha', contact: '9876543213', location: '9.9389, 78.1180', status: 'available', borrowedBy: null, dateAdded: iso(3) },
+    { id: 'res-04', name: "Children's Story Book Set (20 books)", category: 'Books', description: 'Illustrated story books for ages 5–10, great for the school holidays.', condition: 'Good', ownerName: 'Latha V.', ownerUid: 'uid-latha', contact: '9876543213', location: '9.9389, 78.1180', status: 'available', borrowedBy: null, dateAdded: iso(3) },
     { id: 'res-05', name: 'Cordless Drill Set', category: 'Electric Tools', description: '18V drill with two batteries and a bit set.', condition: 'New', ownerName: 'Rajan K.', ownerUid: 'uid-rajan', contact: '9876543211', location: '9.9252, 78.1198', status: 'available', borrowedBy: null, dateAdded: iso(1) },
     { id: 'res-06', name: 'Folding Tables (2) + Chairs (8)', category: 'Tables & Chairs', description: 'Good for community functions, weddings and study groups.', condition: 'Good', ownerName: 'Village Hall Committee', ownerUid: 'uid-hall', contact: '9876543214', location: '9.9210, 78.1325', status: 'available', borrowedBy: null, dateAdded: iso(5) },
     { id: 'res-07', name: 'Hand Sprayer (16L)', category: 'Agricultural Tools', description: 'Manual sprayer for garden and small farm use.', condition: 'Good', ownerName: 'Murugan S.', ownerUid: 'uid-murugan', contact: '9876543215', location: '9.9080, 78.1120', status: 'available', borrowedBy: null, dateAdded: iso(6) },
@@ -16,7 +16,7 @@
     { id: 'res-10', name: 'Pipe Wrench Set', category: 'Plumbing Tools', description: 'Mixed-size pipe wrench set for household plumbing repairs.', condition: 'Good', ownerName: 'Arun K.', ownerUid: 'uid-arun', contact: '9876543218', location: '9.9188, 78.1142', status: 'available', borrowedBy: null, dateAdded: iso(10) },
     { id: 'res-11', name: 'Wall Painting Roller Kit', category: 'Painting Tools', description: 'Rollers, trays and extension handle for room painting.', condition: 'Good', ownerName: 'Kannan P.', ownerUid: 'uid-kannan', contact: '9876543219', location: '9.9295, 78.1095', status: 'available', borrowedBy: null, dateAdded: iso(11) },
     { id: 'res-12', name: 'Safety Helmet Set (10)', category: 'Construction Tools', description: 'Reusable safety helmets for community construction work.', condition: 'Good', ownerName: 'Builders Association', ownerUid: 'uid-builders', contact: '9876543220', location: '9.9410, 78.1220', status: 'available', borrowedBy: null, dateAdded: iso(12) },
-    { id: 'res-13', name: 'First Aid Kit â€” Community', category: 'Medical Equipment', description: 'General first-aid supplies for community programs and travel.', condition: 'New', ownerName: 'Community Health Group', ownerUid: 'uid-health', contact: '9876543221', location: '9.9268, 78.1360', status: 'available', borrowedBy: null, dateAdded: iso(13) },
+    { id: 'res-13', name: 'First Aid Kit — Community', category: 'Medical Equipment', description: 'General first-aid supplies for community programs and travel.', condition: 'New', ownerName: 'Community Health Group', ownerUid: 'uid-health', contact: '9876543221', location: '9.9268, 78.1360', status: 'available', borrowedBy: null, dateAdded: iso(13) },
     { id: 'res-14', name: 'School Desk Set (10)', category: 'School Supplies', description: 'Student desks and chairs for temporary classes and study camps.', condition: 'Good', ownerName: 'School Support Group', ownerUid: 'uid-school', contact: '9876543222', location: '9.9330, 78.1025', status: 'available', borrowedBy: null, dateAdded: iso(15) },
     { id: 'res-15', name: 'Bicycle Repair Stand', category: 'Bicycle', description: 'Basic stand and tools for community bicycle maintenance.', condition: 'Good', ownerName: 'Cycle Club', ownerUid: 'uid-cycle', contact: '9876543223', location: '9.9165, 78.1255', status: 'available', borrowedBy: null, dateAdded: iso(16) },
     ...OCCASIONAL_ITEMS.map((x, i) => ({
@@ -154,7 +154,7 @@
     {
       id: 'log-01',
       item: 'Folding Tables (2) + Chairs (8)',
-      direction: 'Lender â†’ Borrower',
+      direction: 'Lender → Borrower',
       pickup: '9.9210, 78.1325',
       drop: '9.9389, 78.1180',
       fee: 150,
@@ -192,7 +192,7 @@
       id: 'msg-03',
       from: 'Meena S.',
       to: 'Prasad (Admin)',
-      text: 'Let me know if your team needs the wheelchair ramp for Saturdayâ€™s community camp.',
+      text: 'Let me know if your team needs the wheelchair ramp for Saturday’s community camp.',
       time: iso(0.8)
     }
   ];
@@ -200,10 +200,10 @@
   const adminQueries = [
     {
       id: 'tkt-101',
-      subject: 'Requesting âœ“ Verified badge for Electrician profile',
+      subject: 'Requesting ✓ Verified badge for Electrician profile',
       category: 'Worker Verification',
       priority: 'high',
-      reference: 'Electrician â€” Karthik M.',
+      reference: 'Electrician — Karthik M.',
       userName: 'Rajan K.',
       userEmail: 'rajan.k@example.com',
       userPhone: '9876543211',
@@ -229,7 +229,7 @@
       createdAt: iso(4),
       messages: [
         { id: 'qm-3', from: 'Meena S.', isAdmin: false, text: 'We are hosting a free school Annual Day program next Friday. Is community discount available for the chairs pool?', time: iso(4) },
-        { id: 'qm-4', from: 'Admin Support', isAdmin: true, text: 'Yes! Educational & non-profit village events receive waived pool charges â€” only courier transport applies. Please submit a request and message us on WhatsApp.', time: iso(3.8) }
+        { id: 'qm-4', from: 'Admin Support', isAdmin: true, text: 'Yes! Educational & non-profit village events receive waived pool charges — only courier transport applies. Please submit a request and message us on WhatsApp.', time: iso(3.8) }
       ]
     }
   ];

@@ -2094,3 +2094,172 @@ body.role-volunteer nav.tabs button.active { background: #ccfbf1; color: #115e59
 @media (max-width: 560px) {
   .role-grid-4, .quick-demo-row { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* =========================================================
+   ADMIN DATABASE INSPECTOR & LIVE LOGIN AUDIT LOG CONSOLE
+   ========================================================= */
+.db-subtabs {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.db-subtabs button {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-soft);
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.db-subtabs button:hover { background: #f8fafc; border-color: #cbd5e1; }
+.db-subtabs button.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.db-toolbar {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.db-toolbar input {
+  flex: 1;
+  min-width: 210px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.db-table-wrap {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+.db-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 760px;
+}
+.db-table th {
+  text-align: left;
+  padding: 11px 13px;
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-weight: 800;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.db-table td {
+  padding: 10px 13px;
+  border-bottom: 1px solid #eef2f7;
+  color: var(--ink);
+  vertical-align: top;
+}
+.db-table tr:last-child td { border-bottom: 0; }
+.db-table tbody tr:hover { background: #f8fafc; }
+.db-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.event-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.event-pill.SIGN_IN { background: #dcfce7; color: #166534; }
+.event-pill.SIGN_UP { background: #dbeafe; color: #1e40af; }
+.event-pill.DEMO_LOGIN { background: #ede9fe; color: #5b21b6; }
+.event-pill.SIGN_OUT { background: #f1f5f9; color: #475569; }
+.event-pill.LOGIN_FAILED { background: #fee2e2; color: #991b1b; }
+.event-pill.SEED_INFO { background: #fef3c7; color: #92400e; }
+
+.status-dot-ok { color: #15803d; font-weight: 800; }
+.status-dot-fail { color: #b91c1c; font-weight: 800; }
+
+.db-col-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 9px;
+  margin-bottom: 14px;
+}
+.db-col-card {
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.db-col-card:hover { border-color: #94a3b8; }
+.db-col-card.active {
+  border-color: var(--primary);
+  background: var(--role-soft, #eef2ff);
+}
+.db-col-card .dc-cnt { font-size: 22px; font-weight: 800; color: var(--primary); line-height: 1.1; }
+.db-col-card .dc-name { font-size: 11.5px; font-weight: 700; color: var(--ink); margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+.json-viewer {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 14px;
+  padding: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow: auto;
+  max-height: 460px;
+  white-space: pre;
+  margin: 0;
+}
+
+.db-source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.cred-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.cred-card h3 { margin: 0 0 8px; font-size: 15.5px; }
+.cred-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 12.5px;
+}
+.cred-kv:last-child { border-bottom: 0; }
+.cred-kv span:first-child { color: var(--muted); font-weight: 600; }
+.cred-kv code {
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  color: #0f172a;
+  word-break: break-all;
+}

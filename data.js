@@ -1,11 +1,11 @@
-﻿/* =========================================================
-   THE COMMONS â€” Shared Data Catalog & Seed Data
+/* =========================================================
+   THE COMMONS — Shared Data Catalog & Seed Data
    Matches https://the-commons-eb009.web.app exactly
    ========================================================= */
 
 window.COMMONS_CONFIG = {
   // Default false: runs 100% offline/locally with instant BroadcastChannel
-  // live sync across browser tabs â€” ideal for ideathon showcases.
+  // live sync across browser tabs — ideal for ideathon showcases.
   // Set to true to connect directly to live Firebase (the-commons-eb009).
   USE_FIREBASE: false,
   ADMIN_NAME: 'Admin Support',
@@ -29,53 +29,53 @@ window.COMMONS_CONFIG = {
 };
 
 const CATEGORIES = [
-  { name: 'Ladder', emoji: 'ðŸªœ' },
-  { name: 'Wheelchair', emoji: 'ðŸ¦½' },
-  { name: 'Agricultural Tools', emoji: 'ðŸšœ' },
-  { name: 'Water Pump', emoji: 'ðŸš°' },
-  { name: 'Bicycle', emoji: 'ðŸš²' },
-  { name: 'Books', emoji: 'ðŸ“š' },
-  { name: 'Tables & Chairs', emoji: 'ðŸª‘' },
-  { name: 'Medical Equipment', emoji: 'ðŸ©º' },
-  { name: 'School Supplies', emoji: 'ðŸŽ’' },
-  { name: 'Construction Tools', emoji: 'ðŸ§±' },
-  { name: 'Electric Tools', emoji: 'ðŸ”Œ' },
-  { name: 'Generators', emoji: 'âš¡' },
-  { name: 'Event & Wedding Items', emoji: 'ðŸŽª' },
-  { name: 'Fencing Tools', emoji: 'ðŸš§' },
-  { name: 'Painting Tools', emoji: 'ðŸŽ¨' },
-  { name: 'Plumbing Tools', emoji: 'ðŸ”§' },
-  { name: 'Cleaning Equipment', emoji: 'ðŸ§¹' },
-  { name: 'Farming Machines', emoji: 'ðŸŒ¾' },
-  { name: 'Sound & Lighting', emoji: 'ðŸ”Š' },
-  { name: 'Cooking & Catering', emoji: 'ðŸ²' },
-  { name: 'Party Decor', emoji: 'ðŸŽˆ' },
-  { name: 'Other', emoji: 'ðŸ“¦' }
+  { name: 'Ladder', emoji: '🪜' },
+  { name: 'Wheelchair', emoji: '🦽' },
+  { name: 'Agricultural Tools', emoji: '🚜' },
+  { name: 'Water Pump', emoji: '🚰' },
+  { name: 'Bicycle', emoji: '🚲' },
+  { name: 'Books', emoji: '📚' },
+  { name: 'Tables & Chairs', emoji: '🪑' },
+  { name: 'Medical Equipment', emoji: '🩺' },
+  { name: 'School Supplies', emoji: '🎒' },
+  { name: 'Construction Tools', emoji: '🧱' },
+  { name: 'Electric Tools', emoji: '🔌' },
+  { name: 'Generators', emoji: '⚡' },
+  { name: 'Event & Wedding Items', emoji: '🎪' },
+  { name: 'Fencing Tools', emoji: '🚧' },
+  { name: 'Painting Tools', emoji: '🎨' },
+  { name: 'Plumbing Tools', emoji: '🔧' },
+  { name: 'Cleaning Equipment', emoji: '🧹' },
+  { name: 'Farming Machines', emoji: '🌾' },
+  { name: 'Sound & Lighting', emoji: '🔊' },
+  { name: 'Cooking & Catering', emoji: '🍲' },
+  { name: 'Party Decor', emoji: '🎈' },
+  { name: 'Other', emoji: '📦' }
 ];
 
 const CONDITIONS = ['New', 'Good', 'Fair', 'Worn but usable'];
 
 const SERVICE_TYPES = [
-  { name: 'Painter', emoji: 'ðŸŽ¨', rate: 650, unit: 'day' },
-  { name: 'Electrician', emoji: 'âš¡', rate: 800, unit: 'day' },
-  { name: 'Fencing Worker', emoji: 'ðŸš§', rate: 750, unit: 'day' },
-  { name: 'Plumber', emoji: 'ðŸ”§', rate: 750, unit: 'day' },
-  { name: 'Carpenter', emoji: 'ðŸªš', rate: 900, unit: 'day' },
-  { name: 'Welder', emoji: 'ðŸ§‘â€ðŸ­', rate: 1000, unit: 'day' },
-  { name: 'Mason', emoji: 'ðŸ§±', rate: 850, unit: 'day' },
-  { name: 'Cleaning Worker', emoji: 'ðŸ§¹', rate: 500, unit: 'day' },
-  { name: 'Event Helper', emoji: 'ðŸŽª', rate: 600, unit: 'day' },
-  { name: 'Generator Operator', emoji: 'âš¡', rate: 900, unit: 'day' },
-  { name: 'Plaster Worker', emoji: 'ðŸ§±', rate: 800, unit: 'day' },
-  { name: 'Tile Worker', emoji: 'â—¼ï¸', rate: 850, unit: 'day' },
-  { name: 'Roofer', emoji: 'ðŸ ', rate: 1000, unit: 'day' },
-  { name: 'Gardener', emoji: 'ðŸŒ±', rate: 550, unit: 'day' },
-  { name: 'Farm Labourer', emoji: 'ðŸŒ¾', rate: 650, unit: 'day' },
-  { name: 'Tractor Operator', emoji: 'ðŸšœ', rate: 1100, unit: 'day' },
-  { name: 'AC Technician', emoji: 'â„ï¸', rate: 950, unit: 'day' },
-  { name: 'CCTV Technician', emoji: 'ðŸ“¹', rate: 900, unit: 'day' },
-  { name: 'Appliance Repair Worker', emoji: 'ðŸ› ï¸', rate: 800, unit: 'day' },
-  { name: 'Driver / Transport Helper', emoji: 'ðŸšš', rate: 850, unit: 'day' }
+  { name: 'Painter', emoji: '🎨', rate: 650, unit: 'day' },
+  { name: 'Electrician', emoji: '⚡', rate: 800, unit: 'day' },
+  { name: 'Fencing Worker', emoji: '🚧', rate: 750, unit: 'day' },
+  { name: 'Plumber', emoji: '🔧', rate: 750, unit: 'day' },
+  { name: 'Carpenter', emoji: '🪚', rate: 900, unit: 'day' },
+  { name: 'Welder', emoji: '🧑‍🏭', rate: 1000, unit: 'day' },
+  { name: 'Mason', emoji: '🧱', rate: 850, unit: 'day' },
+  { name: 'Cleaning Worker', emoji: '🧹', rate: 500, unit: 'day' },
+  { name: 'Event Helper', emoji: '🎪', rate: 600, unit: 'day' },
+  { name: 'Generator Operator', emoji: '⚡', rate: 900, unit: 'day' },
+  { name: 'Plaster Worker', emoji: '🧱', rate: 800, unit: 'day' },
+  { name: 'Tile Worker', emoji: '◼️', rate: 850, unit: 'day' },
+  { name: 'Roofer', emoji: '🏠', rate: 1000, unit: 'day' },
+  { name: 'Gardener', emoji: '🌱', rate: 550, unit: 'day' },
+  { name: 'Farm Labourer', emoji: '🌾', rate: 650, unit: 'day' },
+  { name: 'Tractor Operator', emoji: '🚜', rate: 1100, unit: 'day' },
+  { name: 'AC Technician', emoji: '❄️', rate: 950, unit: 'day' },
+  { name: 'CCTV Technician', emoji: '📹', rate: 900, unit: 'day' },
+  { name: 'Appliance Repair Worker', emoji: '🛠️', rate: 800, unit: 'day' },
+  { name: 'Driver / Transport Helper', emoji: '🚚', rate: 850, unit: 'day' }
 ];
 
 const OCCASIONAL_ITEMS = [
@@ -102,39 +102,39 @@ const OCCASIONAL_ITEMS = [
 ];
 
 const AI_KEYWORDS = [
-  [['wedding', 'marriage', 'function', 'party', 'reception', 'celebration', 'birthday', 'festival', 'event', 'hall', 'kalyanam', 'shaadi', 'à®¤à®¿à®°à¯à®®à®£à®®à¯', 'à®•à®²à¯à®¯à®¾à®£à®®à¯', 'à®µà®¿à®´à®¾', 'à¤¶à¤¾à¤¦à¥€', 'à¤µà¤¿à¤µà¤¾à¤¹', 'à¤¸à¤®à¤¾à¤°à¥‹à¤¹', '200 people', '100 people', 'guests'],
+  [['wedding', 'marriage', 'function', 'party', 'reception', 'celebration', 'birthday', 'festival', 'event', 'hall', 'kalyanam', 'shaadi', 'திருமணம்', 'கல்யாணம்', 'விழா', 'शादी', 'विवाह', 'समारोह', '200 people', '100 people', 'guests'],
   ['Event & Wedding Items', 'Tables & Chairs', 'Sound & Lighting', 'Party Decor', 'Cooking & Catering', 'Generators']],
-  [['paint', 'painting', 'whitewash', 'colour', 'color', 'wall', 'à®ªà¯†à®¯à®¿à®£à¯à®Ÿà¯', 'à®µà®£à¯à®£à®®à¯', 'à¤ªà¥‡à¤‚à¤Ÿ', 'à¤°à¤‚à¤—'],
+  [['paint', 'painting', 'whitewash', 'colour', 'color', 'wall', 'பெயிண்ட்', 'வண்ணம்', 'पेंट', 'रंग'],
   ['Painter', 'Painting Tools', 'Ladder']],
-  [['electric', 'wiring', 'light', 'current', 'power cut', 'current kuthu', 'à®®à®¿à®©à¯', 'à®µà®¯à®°à®¿à®™à¯', 'à¤¬à¤¿à¤œà¤²à¥€'],
+  [['electric', 'wiring', 'light', 'current', 'power cut', 'current kuthu', 'மின்', 'வயரிங்', 'बिजली'],
   ['Electrician', 'Electric Tools', 'Generators']],
-  [['fence', 'fencing', 'boundary', 'à®µà¯‡à®²à®¿', 'à¤¬à¤¾à¤¡à¤¼'],
+  [['fence', 'fencing', 'boundary', 'வேலி', 'बाड़'],
   ['Fencing Worker', 'Fencing Tools']],
-  [['water', 'pump', 'tap', 'pipe', 'leak', 'plumb', 'tank', 'à®¤à®£à¯à®£à¯€à®°à¯', 'à®•à¯à®´à®¾à®¯à¯', 'à¤ªà¤¾à¤¨à¥€', 'à¤ªà¤‚à¤ª', 'à¤¨à¤²'],
+  [['water', 'pump', 'tap', 'pipe', 'leak', 'plumb', 'tank', 'தண்ணீர்', 'குழாய்', 'पानी', 'पंप', 'नल'],
   ['Plumber', 'Water Pump', 'Plumbing Tools']],
-  [['repair', 'fix', 'broken', 'carpent', 'wood', 'door', 'window', 'weld', 'gate', 'à®ªà®´à¯à®¤à¯', 'à¤®à¤°à¤®à¥à¤®à¤¤'],
+  [['repair', 'fix', 'broken', 'carpent', 'wood', 'door', 'window', 'weld', 'gate', 'பழுது', 'मरम्मत'],
   ['Carpenter', 'Welder', 'Electrician', 'Plumber']],
-  [['farm', 'field', 'crop', 'harvest', 'plough', 'tractor', 'irrigat', 'à®µà®¿à®µà®šà®¾à®¯', 'à®µà®¯à®²à¯', 'à¤–à¥‡à¤¤', 'à¤•à¤¿à¤¸à¤¾à¤¨', 'à¤–à¥‡à¤¤à¥€'],
+  [['farm', 'field', 'crop', 'harvest', 'plough', 'tractor', 'irrigat', 'விவசாய', 'வயல்', 'खेत', 'किसान', 'खेती'],
   ['Agricultural Tools', 'Farming Machines', 'Water Pump', 'Tractor Operator']],
-  [['clean', 'sweep', 'wash', 'dust', 'à®šà¯à®¤à¯à®¤', 'à¤¸à¤«à¤¾à¤ˆ'],
+  [['clean', 'sweep', 'wash', 'dust', 'சுத்த', 'सफाई'],
   ['Cleaning Worker', 'Cleaning Equipment']],
-  [['generator', 'inverter', 'backup', 'à®œà¯†à®©à®°à¯‡à®Ÿà¯à®Ÿà®°à¯', 'à¤œà¤¨à¤°à¥‡à¤Ÿà¤°'],
+  [['generator', 'inverter', 'backup', 'ஜெனரேட்டர்', 'जनरेटर'],
   ['Generators', 'Electric Tools', 'Generator Operator']],
   [['tomorrow', 'urgent', 'today', 'immediately'],
   ['Generators', 'Painter', 'Electrician', 'Plumber']],
-  [['roof', 'height', 'climb', 'ladder', 'à®à®£à®¿', 'à¤¸à¥€à¤¢à¤¼à¥€'],
+  [['roof', 'height', 'climb', 'ladder', 'ஏணி', 'सीढ़ी'],
   ['Ladder', 'Painting Tools', 'Roofer']],
-  [['table', 'chair', 'seat', 'à®¨à®¾à®±à¯à®•à®¾à®²à®¿', 'à®•à®¤à®¿à®°à¯ˆ', 'à¤•à¥à¤°à¥à¤¸à¥€', 'à¤®à¥‡à¤œà¤¼'],
+  [['table', 'chair', 'seat', 'நாற்காலி', 'கதிரை', 'कुर्सी', 'मेज़'],
   ['Tables & Chairs', 'Event & Wedding Items']],
-  [['cook', 'food', 'catering', 'kitchen', 'biryani', 'à®šà®®à¯ˆà®¯à®²à¯', 'à¤–à¤¾à¤¨à¤¾', 'à¤°à¤¸à¥‹à¤ˆ'],
+  [['cook', 'food', 'catering', 'kitchen', 'biryani', 'சமையல்', 'खाना', 'रसोई'],
   ['Cooking & Catering']],
-  [['sound', 'speaker', 'mic', 'dj', 'lighting', 'à®’à®²à®¿', 'à¤¸à¤¾à¤‰à¤‚à¤¡'],
+  [['sound', 'speaker', 'mic', 'dj', 'lighting', 'ஒலி', 'साउंड'],
   ['Sound & Lighting']],
-  [['wheelchair', 'hospital', 'medical', 'patient', 'elder', 'first aid', 'health', 'ramp', 'à®®à®°à¯à®¤à¯à®¤à¯à®µ', 'à¤…à¤¸à¥à¤ªà¤¤à¤¾à¤²'],
+  [['wheelchair', 'hospital', 'medical', 'patient', 'elder', 'first aid', 'health', 'ramp', 'மருத்துவ', 'अस्पताल'],
   ['Wheelchair', 'Medical Equipment']],
-  [['book', 'school', 'study', 'student', 'exam', 'desk', 'class', 'à®ªà¯à®¤à¯à®¤à®•à®®à¯', 'à¤•à¤¿à¤¤à¤¾à¤¬'],
+  [['book', 'school', 'study', 'student', 'exam', 'desk', 'class', 'புத்தகம்', 'किताब'],
   ['Books', 'School Supplies']],
-  [['cycle', 'bicycle', 'bike', 'à®šà¯ˆà®•à¯à®•à®¿à®³à¯', 'à¤¸à¤¾à¤‡à¤•à¤¿à¤²'],
+  [['cycle', 'bicycle', 'bike', 'சைக்கிள்', 'साइकिल'],
   ['Bicycle']]
 ];
 
@@ -153,23 +153,23 @@ const ADMIN_FAQS = [
   },
   {
     q: 'How do WhatsApp connecting messages work?',
-    a: 'Whenever you request an item, book a service worker, or register as a worker, The Commons auto-generates a formatted WhatsApp message containing all booking details, cost estimate, and a Google Maps directions link â€” just tap "Open WhatsApp" to send directly.'
+    a: 'Whenever you request an item, book a service worker, or register as a worker, The Commons auto-generates a formatted WhatsApp message containing all booking details, cost estimate, and a Google Maps directions link — just tap "Open WhatsApp" to send directly.'
   },
   {
-    q: 'How do I get the âœ“ Verified badge?',
-    a: 'Submit a verification request using the Ask Admin form (select "Worker Verification" or "General Question") or register as a service worker. An admin verifies your details and turns on your âœ“ Verified trust badge.'
+    q: 'How do I get the ✓ Verified badge?',
+    a: 'Submit a verification request using the Ask Admin form (select "Worker Verification" or "General Question") or register as a service worker. An admin verifies your details and turns on your ✓ Verified trust badge.'
   },
   {
     q: 'How is worker travel cost calculated?',
-    a: 'Total estimate = (Daily Rate Ã— Days) + (One-way Distance in km Ã— Travel Rate â‚¹/km). You can adjust the days, km, and travel rate live inside the Request Worker modal before sending.'
+    a: 'Total estimate = (Daily Rate × Days) + (One-way Distance in km × Travel Rate ₹/km). You can adjust the days, km, and travel rate live inside the Request Worker modal before sending.'
   },
   {
     q: 'Is courier delivery separate from item lending?',
-    a: 'Yes! Borrowers can choose Self Pickup/Return or Arrange Careful Courier. Courier fees are tracked separately in the Logistics tab with live status updates: Requested â†’ Picked up â†’ In transit â†’ Delivered.'
+    a: 'Yes! Borrowers can choose Self Pickup/Return or Arrange Careful Courier. Courier fees are tracked separately in the Logistics tab with live status updates: Requested → Picked up → In transit → Delivered.'
   },
   {
     q: 'How do I switch the app to Tamil, Hindi, or another language?',
-    a: 'Tap the floating blue ðŸŒ language pill at the bottom-right corner and choose from 20 Indian languages (Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi, Bengali, and more).'
+    a: 'Tap the floating blue 🌐 language pill at the bottom-right corner and choose from 20 Indian languages (Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi, Bengali, and more).'
   }
 ];
 
